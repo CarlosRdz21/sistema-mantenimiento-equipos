@@ -1,0 +1,43 @@
+<section>
+  <h2 class="h4 mb-3">Registro de tecnicos</h2>
+  <form class="card border-0 shadow-sm p-3 mb-4" [formGroup]="formulario" (ngSubmit)="guardar()">
+    <div class="row g-3">
+      <div class="col-md-3">
+        <label class="form-label">Nombre</label>
+        <input class="form-control" formControlName="nombre">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Especialidad</label>
+        <input class="form-control" formControlName="especialidad">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Telefono</label>
+        <input class="form-control" formControlName="telefono">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Correo</label>
+        <input class="form-control" type="email" formControlName="correo">
+      </div>
+    </div>
+    <button class="btn btn-primary mt-3 align-self-start" type="submit">Guardar tecnico</button>
+  </form>
+
+  <div class="card border-0 shadow-sm">
+    <div class="tabla-scroll">
+      <table class="table table-hover mb-0">
+        <thead><tr><th>Nombre</th><th>Especialidad</th><th>Telefono</th><th>Correo</th></tr></thead>
+        <tbody>
+          @for (tecnico of tecnicos$ | async; track tecnico.id_tecnico) {
+            <tr>
+              <td>{{ tecnico.nombre }}</td>
+              <td>{{ tecnico.especialidad }}</td>
+              <td>{{ tecnico.telefono }}</td>
+              <td>{{ tecnico.correo }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+

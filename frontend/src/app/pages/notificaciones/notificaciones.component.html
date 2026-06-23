@@ -1,0 +1,44 @@
+<section>
+  <h2 class="h4 mb-3">Notificaciones por correo</h2>
+
+  <form class="card border-0 shadow-sm p-3 mb-4" [formGroup]="formulario" (ngSubmit)="enviar()">
+    <div class="row g-3">
+      <div class="col-md-4">
+        <label class="form-label">Destinatario</label>
+        <input class="form-control" type="email" formControlName="destinatario">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Asunto</label>
+        <input class="form-control" formControlName="asunto">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">ID mantenimiento</label>
+        <input class="form-control" type="number" formControlName="id_mantenimiento">
+      </div>
+      <div class="col-12">
+        <label class="form-label">Mensaje</label>
+        <textarea class="form-control" rows="3" formControlName="mensaje"></textarea>
+      </div>
+    </div>
+    <button class="btn btn-primary mt-3 align-self-start" type="submit">Enviar correo</button>
+  </form>
+
+  <div class="card border-0 shadow-sm">
+    <div class="tabla-scroll">
+      <table class="table table-hover mb-0">
+        <thead><tr><th>Destinatario</th><th>Asunto</th><th>Estado</th><th>Fecha</th></tr></thead>
+        <tbody>
+          @for (item of notificaciones$ | async; track item.id_notificacion) {
+            <tr>
+              <td>{{ item.destinatario }}</td>
+              <td>{{ item.asunto }}</td>
+              <td>{{ item.estado }}</td>
+              <td>{{ item.creada_en }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+

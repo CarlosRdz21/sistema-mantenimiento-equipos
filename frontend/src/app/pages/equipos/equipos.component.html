@@ -1,0 +1,72 @@
+<section>
+  <h2 class="h4 mb-3">Registro y gestion de equipos</h2>
+
+  <form class="card border-0 shadow-sm p-3 mb-4" [formGroup]="formulario" (ngSubmit)="guardar()">
+    <div class="row g-3">
+      <div class="col-md-3">
+        <label class="form-label">Codigo inventario</label>
+        <input class="form-control" formControlName="codigo_inventario">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Nombre</label>
+        <input class="form-control" formControlName="nombre">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Marca</label>
+        <input class="form-control" formControlName="marca">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Modelo</label>
+        <input class="form-control" formControlName="modelo">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Estado</label>
+        <select class="form-select" formControlName="estado">
+          @for (estado of estados; track estado) {
+            <option [value]="estado">{{ estado }}</option>
+          }
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Numero serie</label>
+        <input class="form-control" formControlName="numero_serie">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Ubicacion</label>
+        <input class="form-control" formControlName="ubicacion">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Observaciones</label>
+        <input class="form-control" formControlName="observaciones">
+      </div>
+    </div>
+    <button class="btn btn-primary mt-3 align-self-start" type="submit">Guardar equipo</button>
+  </form>
+
+  <div class="card border-0 shadow-sm">
+    <div class="tabla-scroll">
+      <table class="table table-hover mb-0">
+        <thead><tr><th>Codigo</th><th>Nombre</th><th>Marca</th><th>Modelo</th><th>Ubicacion</th><th>Estado</th><th>Gestion</th></tr></thead>
+        <tbody>
+          @for (equipo of equipos$ | async; track equipo.id_equipo) {
+            <tr>
+              <td>{{ equipo.codigo_inventario }}</td>
+              <td>{{ equipo.nombre }}</td>
+              <td>{{ equipo.marca }}</td>
+              <td>{{ equipo.modelo }}</td>
+              <td>{{ equipo.ubicacion }}</td>
+              <td><span class="badge {{ equipo.estado | estadoBadge }}">{{ equipo.estado }}</span></td>
+              <td>
+                <select class="form-select form-select-sm" [value]="equipo.estado" (change)="cambiarEstado(equipo, $any($event.target).value)">
+                  @for (estado of estados; track estado) {
+                    <option [value]="estado">{{ estado }}</option>
+                  }
+                </select>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>

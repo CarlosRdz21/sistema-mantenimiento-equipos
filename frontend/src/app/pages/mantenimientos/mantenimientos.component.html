@@ -1,0 +1,80 @@
+<section>
+  <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between mb-3">
+    <h2 class="h4 mb-0">Programacion y seguimiento de mantenimientos</h2>
+    <div class="btn-group">
+      @for (estado of ['', 'Pendiente', 'En proceso', 'Finalizado', 'Cerrado']; track estado) {
+        <button class="btn btn-outline-primary btn-sm" [class.active]="filtroEstado === estado" (click)="cargar(estado)">
+          {{ estado || 'Todos' }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <form class="card border-0 shadow-sm p-3 mb-4" [formGroup]="formulario" (ngSubmit)="guardar()">
+    <div class="row g-3">
+      <div class="col-md-2">
+        <label class="form-label">ID equipo</label>
+        <input class="form-control" type="number" formControlName="id_equipo">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">ID tecnico</label>
+        <input class="form-control" type="number" formControlName="id_tecnico">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Tipo</label>
+        <select class="form-select" formControlName="tipo">
+          <option value="preventivo">Preventivo</option>
+          <option value="correctivo">Correctivo</option>
+          <option value="predictivo">Predictivo</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Fecha programada</label>
+        <input class="form-control" type="datetime-local" formControlName="fecha_programada">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Descripcion</label>
+        <input class="form-control" formControlName="descripcion">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Falla reportada</label>
+        <input class="form-control" formControlName="falla_reportada">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Observaciones</label>
+        <input class="form-control" formControlName="observaciones">
+      </div>
+    </div>
+    <button class="btn btn-primary mt-3 align-self-start" type="submit">Guardar mantenimiento</button>
+  </form>
+
+  <div class="card border-0 shadow-sm">
+    <div class="tabla-scroll">
+      <table class="table table-hover mb-0">
+        <thead><tr><th>ID</th><th>Equipo</th><th>Tecnico</th><th>Tipo</th><th>Estado</th><th>Fecha</th><th>Descripcion</th><th>Seguimiento</th></tr></thead>
+        <tbody>
+          @for (item of mantenimientos$ | async; track item.id_mantenimiento) {
+            <tr>
+              <td>{{ item.id_mantenimiento }}</td>
+              <td>{{ item.equipo }}</td>
+              <td>{{ item.tecnico }}</td>
+              <td>{{ item.tipo }}</td>
+              <td><span class="badge {{ item.estado | estadoBadge }}">{{ item.estado }}</span></td>
+              <td>{{ item.fecha_programada }}</td>
+              <td>{{ item.descripcion }}</td>
+              <td>
+                @if (siguienteEstado(item.estado); as estadoNuevo) {
+                  <button class="btn btn-sm btn-outline-primary" type="button" (click)="avanzarEstado(item)">
+                    Pasar a {{ estadoNuevo }}
+                  </button>
+                } @else {
+                  <span class="text-secondary">Sin acciones</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>

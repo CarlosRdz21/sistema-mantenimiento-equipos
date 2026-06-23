@@ -1,0 +1,28 @@
+<section>
+  <h2 class="h4 mb-3">Usuarios</h2>
+  <div class="card border-0 shadow-sm">
+    <div class="tabla-scroll">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Correo</th>
+            <th>Rol</th>
+            <th>Activo</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (usuario of usuarios$ | async; track usuario.id_usuario) {
+            <tr>
+              <td>{{ usuario.nombre }}</td>
+              <td>{{ usuario.correo }}</td>
+              <td>{{ usuario.rol }}</td>
+              <td>{{ usuario.activo ? 'Si' : 'No' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+

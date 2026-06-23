@@ -1,0 +1,43 @@
+<main class="container py-5">
+  <section class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+      <div class="card shadow-sm border-0">
+        <div class="card-body p-4">
+          <h1 class="h4 mb-4">Registro de usuarios</h1>
+          <form [formGroup]="formulario" (ngSubmit)="registrar()" novalidate>
+            <div class="row g-3">
+              <div class="col-12">
+                <label class="form-label">Nombre</label>
+                <input class="form-control" formControlName="nombre">
+              </div>
+              <div class="col-12">
+                <label class="form-label">Correo</label>
+                <input class="form-control" type="email" formControlName="correo">
+              </div>
+              <div class="col-12">
+                <label class="form-label">Contrasena</label>
+                <input class="form-control" type="password" formControlName="contrasena">
+              </div>
+              <div class="col-12">
+                <label class="form-label">Rol</label>
+                <select class="form-select" formControlName="rol">
+                  <option value="administrador">Administrador</option>
+                  <option value="supervisor">Supervisor</option>
+                  <option value="tecnico">Tecnico</option>
+                </select>
+              </div>
+            </div>
+
+            @if (mensaje) {
+              <div class="alert alert-danger mt-3">{{ mensaje }}</div>
+            }
+
+            <button class="btn btn-primary mt-4" type="submit">Registrar</button>
+            <a class="btn btn-link mt-4" routerLink="/login">Volver</a>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+

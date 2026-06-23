@@ -1,0 +1,32 @@
+<section>
+  <h2 class="h4 mb-3">Reportes de estado</h2>
+  <div class="row g-3">
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white fw-semibold">Equipos por estado</div>
+        <ul class="list-group list-group-flush">
+          @for (item of equipos$ | async; track item.estado) {
+            <li class="list-group-item d-flex justify-content-between">
+              <span>{{ item.estado }}</span>
+              <strong>{{ item.total }}</strong>
+            </li>
+          }
+        </ul>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white fw-semibold">Mantenimientos por estado y tipo</div>
+        <ul class="list-group list-group-flush">
+          @for (item of mantenimientos$ | async; track item.estado + item.tipo) {
+            <li class="list-group-item d-flex justify-content-between">
+              <span>{{ item.estado }} - {{ item.tipo }}</span>
+              <strong>{{ item.total }}</strong>
+            </li>
+          }
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
