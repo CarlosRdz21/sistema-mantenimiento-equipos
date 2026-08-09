@@ -4,7 +4,7 @@ export const transicionesMantenimiento = {
   Pendiente: ['Asignado', 'Cancelado'],
   Asignado: ['En proceso', 'Cancelado'],
   'En proceso': ['Finalizado', 'Cancelado'],
-  Finalizado: ['Cerrado'],
+  Finalizado: ['Cerrado', 'Pendiente'],
   Cerrado: [],
   Cancelado: []
 };

@@ -1,20 +1,117 @@
 <section>
   <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between mb-3">
-    <h2 class="h4 mb-0">Programación y seguimiento de mantenimientos</h2>
-    <div class="btn-group">@for (estado of ['', 'Pendiente', 'Asignado', 'En proceso', 'Finalizado', 'Cerrado', 'Cancelado']; track estado) { <button class="btn btn-outline-primary btn-sm" [class.active]="filtroEstado === estado" (click)="cargar(estado)">{{ estado || 'Todos' }}</button> }</div>
+    <h2 class="h4 mb-0">Programaci&oacute;n y seguimiento de mantenimientos</h2>
+    <div class="btn-group">
+      @for (estado of ['', 'Pendiente', 'Asignado', 'En proceso', 'Finalizado', 'Cerrado', 'Cancelado']; track estado) {
+        <button class="btn btn-outline-primary btn-sm" [class.active]="filtroEstado === estado" (click)="cargar(estado)">
+          {{ estado || 'Todos' }}
+        </button>
+      }
+    </div>
   </div>
-  @if (error) { <div class="alert alert-danger">{{ error }}</div> }
-  @if (mensaje) { <div class="alert alert-success">{{ mensaje }}</div> }
-  @if (puedeProgramar()) {
-    <form class="card border-0 shadow-sm p-3 mb-4" [formGroup]="formulario" (ngSubmit)="guardar()"><div class="row g-3">
-      <div class="col-md-3"><label class="form-label">Equipo</label><select class="form-select" formControlName="id_equipo"><option [ngValue]="0">Selecciona equipo</option>@for (e of equipos; track e.id_equipo) { <option [ngValue]="e.id_equipo">{{ e.codigo_inventario }} - {{ e.nombre }}</option> }</select></div>
-      <div class="col-md-3"><label class="form-label">Técnico</label><select class="form-select" formControlName="id_tecnico"><option [ngValue]="0">Sin asignar</option>@for (t of tecnicos; track t.id_tecnico) { <option [ngValue]="t.id_tecnico">{{ t.nombre }} - {{ t.especialidad }}</option> }</select></div>
-      <div class="col-md-2"><label class="form-label">Tipo</label><select class="form-select" formControlName="tipo"><option value="preventivo">Preventivo</option><option value="correctivo">Correctivo</option><option value="predictivo">Predictivo</option></select></div>
-      <div class="col-md-3"><label class="form-label">Fecha programada</label><input class="form-control" type="date" formControlName="fecha_programada"></div>
-      <div class="col-md-4"><label class="form-label">Descripcion</label><input class="form-control" formControlName="descripcion"></div>
-    </div><button class="btn btn-primary mt-3" type="submit">Guardar mantenimiento</button></form>
+
+  @if (error) {
+    <div class="alert alert-danger">{{ error }}</div>
   }
-  <div class="card border-0 shadow-sm tabla-scroll"><table class="table table-hover mb-0"><thead><tr><th>Código</th><th>Equipo</th><th>Técnico</th><th>Tipo</th><th>Estado</th><th>Fecha</th><th>Descripcion</th><th>Seguimiento</th></tr></thead><tbody>
-    @for (item of mantenimientos$ | async; track item.id_mantenimiento) { <tr><td>{{ item.codigo_inventario || 'Sin código' }}</td><td>{{ item.equipo }}</td><td>{{ item.tecnico || 'Sin asignar' }}</td><td>{{ item.tipo }}</td><td><span class="badge {{ item.estado | estadoBadge }}">{{ item.estado }}</span></td><td>{{ item.fecha_programada | date:'dd/MM/yyyy' }}</td><td>{{ item.descripcion }}</td><td>@if (siguienteEstado(item); as estadoNuevo) { <button class="btn btn-sm btn-outline-primary me-2" (click)="avanzarEstado(item)">Pasar a {{ estadoNuevo }}</button> } @if (item.estado === 'Finalizado' && !puedeCerrar()) { <span class="badge text-bg-warning">Pendiente por cerrar</span> } @if (puedeCancelar(item.estado)) { <button class="btn btn-sm btn-outline-danger" (click)="cancelar(item)">Cancelar</button> } @if (!siguienteEstado(item) && item.estado !== 'Finalizado' && !puedeCancelar(item.estado)) { <span class="text-secondary">Sin acciones</span> }</td></tr> }
-  </tbody></table></div>
+  @if (mensaje) {
+    <div class="alert alert-success">{{ mensaje }}</div>
+  }
+
+  @if (puedeProgramar()) {
+    <form class="card border-0 shadow-sm p-3 mb-4" [formGroup]="formulario" (ngSubmit)="guardar()">
+      <div class="row g-3">
+        <div class="col-md-3">
+          <label class="form-label">Equipo</label>
+          <select class="form-select" formControlName="id_equipo">
+            <option [ngValue]="0">Selecciona equipo</option>
+            @for (e of equipos; track e.id_equipo) {
+              <option [ngValue]="e.id_equipo">{{ e.codigo_inventario }} - {{ e.nombre }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label">T&eacute;cnico</label>
+          <select class="form-select" formControlName="id_tecnico">
+            <option [ngValue]="0">Sin asignar</option>
+            @for (t of tecnicos; track t.id_tecnico) {
+              <option [ngValue]="t.id_tecnico">{{ t.nombre }} - {{ t.especialidad }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="col-md-2">
+          <label class="form-label">Tipo</label>
+          <select class="form-select" formControlName="tipo">
+            <option value="preventivo">Preventivo</option>
+            <option value="correctivo">Correctivo</option>
+            <option value="predictivo">Predictivo</option>
+          </select>
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label">Fecha programada</label>
+          <input class="form-control" type="date" formControlName="fecha_programada">
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label">Descripcion</label>
+          <input class="form-control" formControlName="descripcion">
+        </div>
+      </div>
+
+      <button class="btn btn-primary mt-3" type="submit">Guardar mantenimiento</button>
+    </form>
+  }
+
+  <div class="card border-0 shadow-sm tabla-scroll">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>C&oacute;digo</th>
+          <th>Equipo</th>
+          <th>T&eacute;cnico</th>
+          <th>Tipo</th>
+          <th>Estado</th>
+          <th>Fecha</th>
+          <th>Descripcion</th>
+          <th>Seguimiento</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of mantenimientos$ | async; track item.id_mantenimiento) {
+          <tr>
+            <td>{{ item.codigo_inventario || 'Sin c&oacute;digo' }}</td>
+            <td>{{ item.equipo }}</td>
+            <td>{{ item.tecnico || 'Sin asignar' }}</td>
+            <td>{{ item.tipo }}</td>
+            <td><span class="badge {{ item.estado | estadoBadge }}">{{ item.estado }}</span></td>
+            <td>{{ item.fecha_programada | date:'dd/MM/yyyy' }}</td>
+            <td>{{ item.descripcion }}</td>
+            <td>
+              @if (siguienteEstado(item); as estadoNuevo) {
+                <button class="btn btn-sm btn-outline-primary me-2" type="button" (click)="avanzarEstado(item)">
+                  Pasar a {{ estadoNuevo }}
+                </button>
+              }
+              @if (item.estado === 'Finalizado' && puedeCerrar()) {
+                <button class="btn btn-sm btn-outline-warning me-2" type="button" (click)="rechazarCierre(item)">
+                  Rechazar cierre
+                </button>
+              }
+              @if (item.estado === 'Finalizado' && !puedeCerrar()) {
+                <span class="badge text-bg-warning">Pendiente por cerrar</span>
+              }
+              @if (puedeCancelar(item.estado)) {
+                <button class="btn btn-sm btn-outline-danger" type="button" (click)="cancelar(item)">Cancelar</button>
+              }
+              @if (!siguienteEstado(item) && item.estado !== 'Finalizado' && !puedeCancelar(item.estado)) {
+                <span class="text-secondary">Sin acciones</span>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
 </section>

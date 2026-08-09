@@ -10,11 +10,12 @@ import { MantenimientoFactory } from '../src/services/fabricas/MantenimientoFact
 test('define transiciones validas del ciclo de mantenimiento', () => {
   assert.deepEqual(transicionesMantenimiento.Pendiente, ['Asignado', 'Cancelado']);
   assert.deepEqual(transicionesMantenimiento.Asignado, ['En proceso', 'Cancelado']);
-  assert.deepEqual(transicionesMantenimiento.Finalizado, ['Cerrado']);
+  assert.deepEqual(transicionesMantenimiento.Finalizado, ['Cerrado', 'Pendiente']);
 });
 
 test('acepta transiciones validas y rechaza invalidas', () => {
   assert.doesNotThrow(() => validarTransicionMantenimiento('Asignado', 'En proceso'));
+  assert.doesNotThrow(() => validarTransicionMantenimiento('Finalizado', 'Pendiente'));
   assert.throws(() => validarTransicionMantenimiento('Pendiente', 'Finalizado'), /No se puede cambiar/);
 });
 

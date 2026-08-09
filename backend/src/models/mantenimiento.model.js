@@ -92,12 +92,17 @@ export async function cambiarEstadoMantenimiento(idMantenimiento, estadoNuevo, c
       `UPDATE mantenimientos
        SET estado = ?,
            fecha_inicio = IF(? = 'En proceso' AND fecha_inicio IS NULL, NOW(), fecha_inicio),
-           fecha_finalizacion = IF(? IN ('Finalizado', 'Cerrado', 'Cancelado') AND fecha_finalizacion IS NULL, NOW(), fecha_finalizacion)
+           fecha_finalizacion = CASE
+             WHEN ? = 'Pendiente' THEN NULL
+             WHEN ? IN ('Finalizado', 'Cerrado', 'Cancelado') AND fecha_finalizacion IS NULL THEN NOW()
+             ELSE fecha_finalizacion
+           END
        WHERE id_mantenimiento = ?`,
-      [estadoNuevo, estadoNuevo, estadoNuevo, idMantenimiento]
+      [estadoNuevo, estadoNuevo, estadoNuevo, estadoNuevo, idMantenimiento]
     );
 
     const estadoEquipo = {
+      Pendiente: 'En mantenimiento',
       'En proceso': 'En mantenimiento',
       Finalizado: 'Reparado',
       Cerrado: 'Disponible',

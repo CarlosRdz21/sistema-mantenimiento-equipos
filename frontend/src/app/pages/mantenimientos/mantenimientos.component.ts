@@ -34,6 +34,7 @@ export class MantenimientosComponent implements OnInit {
   puedeCancelar(estado: string) { return ['Pendiente', 'Asignado', 'En proceso'].includes(estado); }
   cambiarEstado(item: Mantenimiento, estadoNuevo: string | null) { if (!estadoNuevo) return; this.api.patch(`/mantenimientos/${item.id_mantenimiento}/estado`, { estado_nuevo: estadoNuevo, comentario: `Cambio manual desde el panel a ${estadoNuevo}` }).subscribe({ next: () => { this.mensaje = `Mantenimiento actualizado a ${estadoNuevo}`; this.cargar(); }, error: (e) => this.error = obtenerMensajeError(e, 'No se pudo cambiar el estado') }); }
   avanzarEstado(item: Mantenimiento) { this.cambiarEstado(item, this.siguienteEstado(item)); }
+  rechazarCierre(item: Mantenimiento) { const comentario = prompt('Motivo del rechazo'); if (!comentario) return; this.api.patch(`/mantenimientos/${item.id_mantenimiento}/estado`, { estado_nuevo: 'Pendiente', comentario }).subscribe({ next: () => { this.mensaje = 'Cierre rechazado. El mantenimiento regreso a Pendiente'; this.cargar(); }, error: (e) => this.error = obtenerMensajeError(e, 'No se pudo rechazar el cierre') }); }
   cancelar(item: Mantenimiento) { this.cambiarEstado(item, 'Cancelado'); }
   puedeProgramar() { return this.auth.tieneRol('administrador', 'supervisor'); }
   puedeCerrar() { return this.auth.tieneRol('administrador', 'supervisor'); }

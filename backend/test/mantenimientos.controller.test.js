@@ -201,3 +201,42 @@ test('finalizar mantenimiento notifica a supervisores y no al tecnico', async ()
   assert.equal(notificaciones[0].id_destinatario, 3);
   assert.match(notificaciones[0].mensaje, /pendiente por cerrar/i);
 });
+
+test('rechazar cierre vuelve a Pendiente y notifica al tecnico', async () => {
+  const notificaciones = [];
+  const controller = crearMantenimientosController({
+    obtenerMantenimiento: async () => ({ id_mantenimiento: 10, id_tecnico: 5 }),
+    cambiarEstado: async () => ({
+      id_mantenimiento: 10,
+      estado_anterior: 'Finalizado',
+      estado: 'Pendiente',
+      equipo: 'Laptop',
+      codigo_inventario: 'GER-01',
+      correo_tecnico: 'tec@test.com'
+    }),
+    obtenerUsuarioCorreo: async () => ({ id_usuario: 4 }),
+    observador: {
+      notificarCambioMantenimiento: async (datos) => {
+        notificaciones.push(datos);
+        return { estado: 'enviada' };
+      }
+    }
+  });
+  const res = crearRes();
+
+  await controller.actualizarEstadoMantenimiento(
+    crearReq({
+      usuario: { rol: 'supervisor', id_usuario: 2, correo: 'sup@test.com' },
+      params: { id: '10' },
+      body: { estado_nuevo: 'Pendiente', comentario: 'Falta validar limpieza interna' }
+    }),
+    res,
+    crearNext()
+  );
+
+  assert.equal(res.body.estado, 'Pendiente');
+  assert.equal(notificaciones.length, 1);
+  assert.equal(notificaciones[0].destinatario, 'tec@test.com');
+  assert.match(notificaciones[0].asunto, /rechazado/i);
+  assert.match(notificaciones[0].mensaje, /Falta validar limpieza interna/);
+});

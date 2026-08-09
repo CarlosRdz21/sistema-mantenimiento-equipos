@@ -160,6 +160,12 @@ export function crearMantenimientosController({
           });
         }
 
+        if (req.body.estado_nuevo === 'Pendiente' && req.usuario?.rol === 'tecnico') {
+          throw Object.assign(new Error('Solo administradores y supervisores pueden rechazar el cierre'), {
+            estado: 403
+          });
+        }
+
         await validarAsignacionTecnico(req.usuario, req.params.id);
 
         const resultado = await cambiarEstado(
@@ -169,8 +175,11 @@ export function crearMantenimientosController({
           req.usuario?.id_usuario
         );
 
-        const asunto = `Mantenimiento ${req.body.estado_nuevo}`;
-        const mensaje = `El mantenimiento del equipo ${resultado.codigo_inventario || resultado.equipo} cambio de ${resultado.estado_anterior} a ${req.body.estado_nuevo}.`;
+        const esRechazoCierre = resultado.estado_anterior === 'Finalizado' && req.body.estado_nuevo === 'Pendiente';
+        const asunto = esRechazoCierre ? 'Mantenimiento rechazado' : `Mantenimiento ${req.body.estado_nuevo}`;
+        const mensaje = esRechazoCierre
+          ? `El cierre del mantenimiento del equipo ${resultado.codigo_inventario || resultado.equipo} fue rechazado. Motivo: ${req.body.comentario || 'Sin comentario'}. Favor de revisarlo nuevamente.`
+          : `El mantenimiento del equipo ${resultado.codigo_inventario || resultado.equipo} cambio de ${resultado.estado_anterior} a ${req.body.estado_nuevo}.`;
         const notificacion =
           req.body.estado_nuevo === 'Finalizado'
             ? await notificarSinRomperOperacion(() =>
