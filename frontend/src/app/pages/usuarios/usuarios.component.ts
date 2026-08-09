@@ -82,7 +82,7 @@ export class UsuariosComponent implements OnInit {
   }
 
   eliminar(usuario: Usuario) {
-    if (!confirm(`Desactivar usuario ${usuario.nombre}?`)) return;
+    if (!confirm(`Eliminar permanentemente el usuario ${usuario.nombre}?`)) return;
     this.api.delete(`/usuarios/${usuario.id_usuario}`).subscribe({
       next: () => this.cargar(),
       error: (e) => (this.error = obtenerMensajeError(e, 'No se pudo eliminar el usuario'))

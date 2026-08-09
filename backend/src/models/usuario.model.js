@@ -58,3 +58,50 @@ export async function actualizarContrasenaUsuario(idUsuario, contrasenaCifrada) 
 export async function desactivarUsuario(idUsuario) {
   await pool.query('UPDATE usuarios SET activo = FALSE WHERE id_usuario = ?', [idUsuario]);
 }
+
+export async function eliminarUsuarioPermanente(idUsuario) {
+  const conexion = await pool.getConnection();
+  try {
+    await conexion.beginTransaction();
+
+    const [usuarios] = await conexion.query('SELECT nombre, correo, rol FROM usuarios WHERE id_usuario = ?', [idUsuario]);
+    const usuario = usuarios[0];
+
+    if (!usuario) {
+      await conexion.rollback();
+      return false;
+    }
+
+    // Se conservan mantenimientos e historial, pero sin apuntar al usuario eliminado.
+    await conexion.query('UPDATE mantenimientos SET creado_por = NULL WHERE creado_por = ?', [idUsuario]);
+    await conexion.query('UPDATE historial_mantenimientos SET registrado_por = NULL WHERE registrado_por = ?', [idUsuario]);
+    await conexion.query('UPDATE notificaciones SET id_remitente = NULL WHERE id_remitente = ?', [idUsuario]);
+    await conexion.query('UPDATE notificaciones SET id_destinatario = NULL WHERE id_destinatario = ?', [idUsuario]);
+
+    if (usuario.rol === 'tecnico') {
+      await conexion.query(
+        `UPDATE mantenimientos
+         SET id_tecnico = NULL
+         WHERE id_tecnico IN (
+           SELECT id_tecnico
+           FROM tecnicos
+           WHERE LOWER(correo) = LOWER(?) OR LOWER(nombre) = LOWER(?)
+         )`,
+        [usuario.correo, usuario.nombre]
+      );
+      await conexion.query('DELETE FROM tecnicos WHERE LOWER(correo) = LOWER(?) OR LOWER(nombre) = LOWER(?)', [
+        usuario.correo,
+        usuario.nombre
+      ]);
+    }
+
+    await conexion.query('DELETE FROM usuarios WHERE id_usuario = ?', [idUsuario]);
+    await conexion.commit();
+    return true;
+  } catch (error) {
+    await conexion.rollback();
+    throw error;
+  } finally {
+    conexion.release();
+  }
+}

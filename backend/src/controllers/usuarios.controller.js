@@ -4,7 +4,7 @@ import {
   actualizarContrasenaUsuario,
   actualizarUsuario,
   crearUsuario,
-  desactivarUsuario,
+  eliminarUsuarioPermanente,
   listarUsuarios,
   obtenerUsuarioPorId
 } from '../models/usuario.model.js';
@@ -129,8 +129,8 @@ export async function eliminarUsuario(req, res, next) {
       return res.status(404).json({ mensaje: 'Usuario no encontrado' });
     }
 
-    await desactivarUsuario(req.params.id);
-    res.json({ mensaje: 'Usuario desactivado correctamente' });
+    await eliminarUsuarioPermanente(req.params.id);
+    res.json({ mensaje: 'Usuario eliminado correctamente' });
   } catch (error) {
     next(error);
   }
