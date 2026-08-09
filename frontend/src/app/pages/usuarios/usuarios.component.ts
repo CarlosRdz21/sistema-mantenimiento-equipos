@@ -10,6 +10,8 @@ interface Usuario {
   correo: string;
   rol: string;
   activo: boolean;
+  especialidad?: string;
+  telefono?: string;
 }
 
 @Component({
@@ -33,7 +35,9 @@ export class UsuariosComponent implements OnInit {
     correo: ['', [Validators.required, Validators.email]],
     rol: ['supervisor', Validators.required],
     activo: [true],
-    contrasena: ['']
+    contrasena: [''],
+    especialidad: [''],
+    telefono: ['']
   });
 
   ngOnInit() {
@@ -92,7 +96,12 @@ export class UsuariosComponent implements OnInit {
   cancelar() {
     this.usuarioSeleccionado = null;
     this.mostrarContrasena = false;
-    this.formulario.reset({ rol: this.esSupervisor() ? 'tecnico' : 'supervisor', activo: true });
+    this.formulario.reset({
+      rol: this.esSupervisor() ? 'tecnico' : 'supervisor',
+      activo: true,
+      especialidad: '',
+      telefono: ''
+    });
   }
 
   esSupervisor() {
@@ -101,6 +110,10 @@ export class UsuariosComponent implements OnInit {
 
   puedeEliminar() {
     return this.auth.tieneRol('administrador');
+  }
+
+  esRolTecnico() {
+    return this.formulario.controls.rol.value === 'tecnico';
   }
 
   etiquetaRol(rol: string) {

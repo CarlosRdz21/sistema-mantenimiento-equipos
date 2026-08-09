@@ -1,15 +1,52 @@
 <section>
   <h2 class="h4 mb-3">Usuarios</h2>
+
   <form class="card border-0 shadow-sm p-3 mb-4" [formGroup]="formulario" (ngSubmit)="guardar()">
     <div class="row g-3">
-      <div class="col-md-3"><label class="form-label">Nombre</label><input class="form-control" formControlName="nombre"></div>
-      <div class="col-md-3"><label class="form-label">Correo</label><input class="form-control" formControlName="correo"></div>
-      <div class="col-md-2"><label class="form-label">Rol</label><select class="form-select" formControlName="rol" [disabled]="esSupervisor()">@if (!esSupervisor()) { <option value="administrador">administrador</option><option value="supervisor">supervisor</option> }<option value="tecnico">Técnico</option></select></div>
       <div class="col-md-3">
-        <label class="form-label">Contraseña</label>
+        <label class="form-label">Nombre</label>
+        <input class="form-control" formControlName="nombre">
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label">Correo</label>
+        <input class="form-control" formControlName="correo">
+      </div>
+
+      <div class="col-md-2">
+        <label class="form-label">Rol</label>
+        <select class="form-select" formControlName="rol" [disabled]="esSupervisor()">
+          @if (!esSupervisor()) {
+            <option value="administrador">administrador</option>
+            <option value="supervisor">supervisor</option>
+          }
+          <option value="tecnico">T&eacute;cnico</option>
+        </select>
+      </div>
+
+      @if (esRolTecnico()) {
+        <div class="col-md-3">
+          <label class="form-label">Especialidad</label>
+          <input class="form-control" formControlName="especialidad">
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label">Tel&eacute;fono</label>
+          <input class="form-control" formControlName="telefono">
+        </div>
+      }
+
+      <div class="col-md-3">
+        <label class="form-label">Contrase&ntilde;a</label>
         <div class="input-group">
           <input class="form-control" [type]="mostrarContrasena ? 'text' : 'password'" formControlName="contrasena">
-          <button class="btn btn-outline-secondary btn-icon-password" type="button" (click)="mostrarContrasena = !mostrarContrasena" [attr.aria-label]="mostrarContrasena ? 'Ocultar contrasena' : 'Ver contrasena'" [attr.title]="mostrarContrasena ? 'Ocultar contrasena' : 'Ver contrasena'">
+          <button
+            class="btn btn-outline-secondary btn-icon-password"
+            type="button"
+            (click)="mostrarContrasena = !mostrarContrasena"
+            [attr.aria-label]="mostrarContrasena ? 'Ocultar contrasena' : 'Ver contrasena'"
+            [attr.title]="mostrarContrasena ? 'Ocultar contrasena' : 'Ver contrasena'"
+          >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"></path>
               <circle cx="12" cy="12" r="3"></circle>
@@ -20,21 +57,62 @@
           </button>
         </div>
       </div>
-      <div class="col-md-1 d-flex align-items-end"><label class="form-check"><input class="form-check-input" type="checkbox" formControlName="activo"> Activo</label></div>
+
+      <div class="col-md-1 d-flex align-items-end">
+        <label class="form-check">
+          <input class="form-check-input" type="checkbox" formControlName="activo">
+          Activo
+        </label>
+      </div>
     </div>
-    @if (error) { <div class="alert alert-danger mt-3 mb-0">{{ error }}</div> }
-    @if (mensaje) { <div class="alert alert-success mt-3 mb-0">{{ mensaje }}</div> }
+
+    @if (error) {
+      <div class="alert alert-danger mt-3 mb-0">{{ error }}</div>
+    }
+    @if (mensaje) {
+      <div class="alert alert-success mt-3 mb-0">{{ mensaje }}</div>
+    }
+
     <div class="d-flex gap-2 mt-3">
       <button class="btn btn-primary" type="submit">{{ usuarioSeleccionado ? 'Actualizar' : 'Crear' }}</button>
-      @if (usuarioSeleccionado) { <button class="btn btn-outline-secondary" type="button" (click)="cancelar()">Cancelar</button> }
+      @if (usuarioSeleccionado) {
+        <button class="btn btn-outline-secondary" type="button" (click)="cancelar()">Cancelar</button>
+      }
     </div>
   </form>
+
   <div class="card border-0 shadow-sm tabla-scroll">
     <table class="table table-hover mb-0">
-      <thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Activo</th><th>Acciones</th></tr></thead>
+      <thead>
+        <tr>
+          <th>Nombre</th>
+          <th>Correo</th>
+          <th>Rol</th>
+          <th>Especialidad</th>
+          <th>Tel&eacute;fono</th>
+          <th>Activo</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
       <tbody>
         @for (u of usuarios; track u.id_usuario) {
-          <tr><td>{{ u.nombre }}</td><td>{{ u.correo }}</td><td>{{ etiquetaRol(u.rol) }}</td><td>{{ u.activo ? 'Si' : 'No' }}</td><td><button class="btn btn-sm btn-outline-primary me-2" (click)="seleccionar(u)">Editar</button><button class="btn btn-sm btn-outline-secondary me-2" (click)="cambiarContrasena(u)">Contrasena</button>@if (puedeEliminar()) { <button class="btn btn-sm btn-outline-danger" (click)="eliminar(u)">Eliminar</button> }</td></tr>
+          <tr>
+            <td>{{ u.nombre }}</td>
+            <td>{{ u.correo }}</td>
+            <td>{{ etiquetaRol(u.rol) }}</td>
+            <td>{{ u.especialidad || '-' }}</td>
+            <td>{{ u.telefono || '-' }}</td>
+            <td>{{ u.activo ? 'Si' : 'No' }}</td>
+            <td>
+              <button class="btn btn-sm btn-outline-primary me-2" type="button" (click)="seleccionar(u)">Editar</button>
+              <button class="btn btn-sm btn-outline-secondary me-2" type="button" (click)="cambiarContrasena(u)">
+                Contrase&ntilde;a
+              </button>
+              @if (puedeEliminar()) {
+                <button class="btn btn-sm btn-outline-danger" type="button" (click)="eliminar(u)">Eliminar</button>
+              }
+            </td>
+          </tr>
         }
       </tbody>
     </table>

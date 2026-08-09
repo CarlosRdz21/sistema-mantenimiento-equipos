@@ -1,5 +1,5 @@
 import bcrypt from 'bcryptjs';
-import { sincronizarTecnicoPorCorreo } from '../models/tecnico.model.js';
+import { eliminarTecnicoPorUsuario, guardarTecnicoDesdeUsuario } from '../models/tecnico.model.js';
 import {
   actualizarContrasenaUsuario,
   actualizarUsuario,
@@ -35,7 +35,7 @@ export async function obtenerUsuarios(req, res, next) {
 
 export async function registrarUsuario(req, res, next) {
   try {
-    const { nombre, correo, contrasena, rol } = req.body;
+    const { nombre, correo, contrasena, rol, especialidad, telefono } = req.body;
     if (!nombre || !correo || !contrasena) {
       throw errorValidacion('Nombre, correo y contrasena son obligatorios');
     }
@@ -46,6 +46,15 @@ export async function registrarUsuario(req, res, next) {
 
     const contrasenaCifrada = await bcrypt.hash(contrasena, 10);
     const usuario = await crearUsuario({ nombre, correo, contrasena: contrasenaCifrada, rol });
+    if ((rol || 'supervisor') === 'tecnico') {
+      await guardarTecnicoDesdeUsuario({
+        nombre,
+        correo,
+        especialidad,
+        telefono,
+        activo: true
+      });
+    }
     res.status(201).json(usuario);
   } catch (error) {
     next(error);
@@ -54,7 +63,7 @@ export async function registrarUsuario(req, res, next) {
 
 export async function editarUsuario(req, res, next) {
   try {
-    const { nombre, correo, rol, activo, contrasena } = req.body;
+    const { nombre, correo, rol, activo, contrasena, especialidad, telefono } = req.body;
     if (!nombre || !correo || !rol) {
       throw errorValidacion('Nombre, correo y rol son obligatorios');
     }
@@ -83,12 +92,16 @@ export async function editarUsuario(req, res, next) {
       await actualizarContrasenaUsuario(req.params.id, contrasenaCifrada);
     }
 
-    if (usuarioExistente.rol === 'tecnico' && rol === 'tecnico') {
-      await sincronizarTecnicoPorCorreo(usuarioExistente.correo, {
+    if (rol === 'tecnico') {
+      await guardarTecnicoDesdeUsuario({
         nombre,
         correo,
+        especialidad,
+        telefono,
         activo: Boolean(activo)
-      }, usuarioExistente.nombre);
+      }, usuarioExistente.correo, usuarioExistente.nombre);
+    } else if (usuarioExistente.rol === 'tecnico') {
+      await eliminarTecnicoPorUsuario(usuarioExistente.correo, usuarioExistente.nombre);
     }
 
     res.json(usuario);

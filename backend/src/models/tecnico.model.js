@@ -70,8 +70,14 @@ export async function sincronizarTecnicoPorCorreo(correoActual, datos, nombreAct
   }
 
   const [resultadoCorreo] = await pool.query(
-    'UPDATE tecnicos SET nombre = ?, correo = ?, activo = ? WHERE correo = ?',
-    [datos.nombre, datos.correo, datos.activo, correoActual]
+    `UPDATE tecnicos
+     SET nombre = ?,
+         correo = ?,
+         activo = ?,
+         especialidad = COALESCE(?, especialidad),
+         telefono = COALESCE(?, telefono)
+     WHERE correo = ?`,
+    [datos.nombre, datos.correo, datos.activo, datos.especialidad || null, datos.telefono || null, correoActual]
   );
 
   if (resultadoCorreo.affectedRows > 0 || !nombreActual) {
@@ -79,11 +85,64 @@ export async function sincronizarTecnicoPorCorreo(correoActual, datos, nombreAct
   }
 
   const [resultadoNombre] = await pool.query(
-    'UPDATE tecnicos SET nombre = ?, correo = ?, activo = ? WHERE nombre = ?',
-    [datos.nombre, datos.correo, datos.activo, nombreActual]
+    `UPDATE tecnicos
+     SET nombre = ?,
+         correo = ?,
+         activo = ?,
+         especialidad = COALESCE(?, especialidad),
+         telefono = COALESCE(?, telefono)
+     WHERE nombre = ?`,
+    [datos.nombre, datos.correo, datos.activo, datos.especialidad || null, datos.telefono || null, nombreActual]
   );
 
   return resultadoNombre.affectedRows;
+}
+
+export async function guardarTecnicoDesdeUsuario(datos, correoActual = '', nombreActual = '') {
+  const actualizados = await sincronizarTecnicoPorCorreo(correoActual || datos.correo, datos, nombreActual || datos.nombre);
+  if (actualizados > 0) {
+    return actualizados;
+  }
+
+  const [resultado] = await pool.query(
+    'INSERT INTO tecnicos (nombre, especialidad, telefono, correo, activo) VALUES (?, ?, ?, ?, ?)',
+    [
+      datos.nombre,
+      datos.especialidad || 'Sin especificar',
+      datos.telefono || null,
+      datos.correo || null,
+      datos.activo ?? true
+    ]
+  );
+  return resultado.affectedRows;
+}
+
+export async function eliminarTecnicoPorUsuario(correo, nombre) {
+  const conexion = await pool.getConnection();
+  try {
+    await conexion.beginTransaction();
+    await conexion.query(
+      `UPDATE mantenimientos
+       SET id_tecnico = NULL
+       WHERE id_tecnico IN (
+         SELECT id_tecnico
+         FROM tecnicos
+         WHERE LOWER(correo) = LOWER(?) OR LOWER(nombre) = LOWER(?)
+       )`,
+      [correo, nombre]
+    );
+    const [resultado] = await conexion.query(
+      'DELETE FROM tecnicos WHERE LOWER(correo) = LOWER(?) OR LOWER(nombre) = LOWER(?)',
+      [correo, nombre]
+    );
+    await conexion.commit();
+    return resultado.affectedRows;
+  } catch (error) {
+    await conexion.rollback();
+    throw error;
+  } finally {
+    conexion.release();
+  }
 }
 
 export async function eliminarTecnico(idTecnico) {

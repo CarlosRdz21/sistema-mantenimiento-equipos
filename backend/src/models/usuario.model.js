@@ -2,7 +2,29 @@ import { pool } from '../config/baseDatos.js';
 
 export async function listarUsuarios() {
   const [filas] = await pool.query(
-    'SELECT id_usuario, nombre, correo, rol, activo, creado_en FROM usuarios ORDER BY creado_en DESC'
+    `SELECT
+       u.id_usuario,
+       u.nombre,
+       u.correo,
+       u.rol,
+       u.activo,
+       u.creado_en,
+       (
+         SELECT t.especialidad
+         FROM tecnicos t
+         WHERE LOWER(t.correo) = LOWER(u.correo) OR LOWER(t.nombre) = LOWER(u.nombre)
+         ORDER BY t.id_tecnico DESC
+         LIMIT 1
+       ) AS especialidad,
+       (
+         SELECT t.telefono
+         FROM tecnicos t
+         WHERE LOWER(t.correo) = LOWER(u.correo) OR LOWER(t.nombre) = LOWER(u.nombre)
+         ORDER BY t.id_tecnico DESC
+         LIMIT 1
+       ) AS telefono
+     FROM usuarios u
+     ORDER BY u.creado_en DESC`
   );
   return filas;
 }
