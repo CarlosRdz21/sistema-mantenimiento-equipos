@@ -6,7 +6,7 @@ export async function listarTecnicos() {
 }
 
 export async function sincronizarTecnicosDesdeUsuarios() {
-  const [resultado] = await pool.query(
+  const [resultadoActualizados] = await pool.query(
     `UPDATE tecnicos t
      INNER JOIN usuarios u
        ON u.rol = 'tecnico'
@@ -19,7 +19,23 @@ export async function sincronizarTecnicosDesdeUsuarios() {
          t.activo = u.activo`
   );
 
-  return resultado.affectedRows;
+  const [resultadoInsertados] = await pool.query(
+    `INSERT INTO tecnicos (nombre, especialidad, telefono, correo, activo)
+     SELECT u.nombre, 'Sin especificar', NULL, u.correo, u.activo
+     FROM usuarios u
+     WHERE u.rol = 'tecnico'
+       AND NOT EXISTS (
+         SELECT 1
+         FROM tecnicos t
+         WHERE LOWER(t.correo) = LOWER(u.correo)
+            OR LOWER(t.nombre) = LOWER(u.nombre)
+       )`
+  );
+
+  return {
+    actualizados: resultadoActualizados.affectedRows,
+    insertados: resultadoInsertados.affectedRows
+  };
 }
 
 export async function obtenerTecnicoPorId(idTecnico) {
