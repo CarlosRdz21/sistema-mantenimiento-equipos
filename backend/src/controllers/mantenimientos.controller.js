@@ -87,6 +87,18 @@ export function crearMantenimientosController({
     );
   }
 
+  async function notificarSinRomperOperacion(callback) {
+    try {
+      return await callback();
+    } catch (error) {
+      console.error('No se pudo registrar o enviar la notificacion automatica:', error);
+      return {
+        estado: 'error',
+        error_envio: error.message || 'No se pudo registrar o enviar la notificacion automatica'
+      };
+    }
+  }
+
   return {
     async obtenerMantenimientos(req, res, next) {
       try {
@@ -119,13 +131,15 @@ export function crearMantenimientosController({
 
         if (mantenimiento.id_tecnico) {
           const tecnico = await obtenerTecnicoId(mantenimiento.id_tecnico);
-          notificacion = await notificarTecnico({
-            mantenimiento,
-            tecnico,
-            usuario: req.usuario,
-            asunto: 'Mantenimiento asignado',
-            mensaje: `Se te asigno el mantenimiento #${mantenimiento.id_mantenimiento}: ${mantenimiento.descripcion}.`
-          });
+          notificacion = await notificarSinRomperOperacion(() =>
+            notificarTecnico({
+              mantenimiento,
+              tecnico,
+              usuario: req.usuario,
+              asunto: 'Mantenimiento asignado',
+              mensaje: `Se te asigno el mantenimiento #${mantenimiento.id_mantenimiento}: ${mantenimiento.descripcion}.`
+            })
+          );
         }
 
         return res.status(201).json({ ...mantenimiento, notificacion });
@@ -159,19 +173,23 @@ export function crearMantenimientosController({
         const mensaje = `El mantenimiento del equipo ${resultado.codigo_inventario || resultado.equipo} cambio de ${resultado.estado_anterior} a ${req.body.estado_nuevo}.`;
         const notificacion =
           req.body.estado_nuevo === 'Finalizado'
-            ? await notificarSupervisores({
-                mantenimiento: resultado,
-                usuario: req.usuario,
-                asunto,
-                mensaje: `${mensaje} Esta pendiente por cerrar.`
-              })
-            : await notificarTecnico({
-                mantenimiento: resultado,
-                tecnico: { correo: resultado.correo_tecnico },
-                usuario: req.usuario,
-                asunto,
-                mensaje
-              });
+            ? await notificarSinRomperOperacion(() =>
+                notificarSupervisores({
+                  mantenimiento: resultado,
+                  usuario: req.usuario,
+                  asunto,
+                  mensaje: `${mensaje} Esta pendiente por cerrar.`
+                })
+              )
+            : await notificarSinRomperOperacion(() =>
+                notificarTecnico({
+                  mantenimiento: resultado,
+                  tecnico: { correo: resultado.correo_tecnico },
+                  usuario: req.usuario,
+                  asunto,
+                  mensaje
+                })
+              );
 
         return res.json({ ...resultado, notificacion });
       } catch (error) {

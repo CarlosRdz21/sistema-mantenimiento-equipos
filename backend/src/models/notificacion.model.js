@@ -36,12 +36,25 @@ export async function crearNotificacion(datos) {
 }
 
 export async function marcarNotificacion(idNotificacion, estado, errorEnvio = null) {
-  await pool.query(
-    `UPDATE notificaciones
-     SET estado = ?, error_envio = ?, enviada_en = IF(? = 'enviada', NOW(), enviada_en)
-     WHERE id_notificacion = ?`,
-    [estado, errorEnvio, estado, idNotificacion]
-  );
+  try {
+    await pool.query(
+      `UPDATE notificaciones
+       SET estado = ?, error_envio = ?, enviada_en = IF(? = 'enviada', NOW(), enviada_en)
+       WHERE id_notificacion = ?`,
+      [estado, errorEnvio, estado, idNotificacion]
+    );
+  } catch (error) {
+    if (error.code !== 'ER_BAD_FIELD_ERROR') {
+      throw error;
+    }
+
+    await pool.query(
+      `UPDATE notificaciones
+       SET estado = ?, detalle_error = ?
+       WHERE id_notificacion = ?`,
+      [estado, errorEnvio, idNotificacion]
+    );
+  }
 }
 
 export async function obtenerNotificacionPorId(idNotificacion) {
