@@ -17,12 +17,22 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const frontendDist = path.resolve(__dirname, '../../frontend/dist/sistema-mantenimiento-frontend/browser');
 
+function esMismoOrigen(req, origen) {
+  try {
+    const urlOrigen = new URL(origen);
+    return urlOrigen.host === req.get('host');
+  } catch {
+    return false;
+  }
+}
+
 export function crearApp() {
   const app = express();
   const origenesPermitidos = (process.env.ORIGEN_FRONTEND || 'http://localhost:4200')
     .split(',')
     .map((origen) => origen.trim())
     .filter(Boolean);
+  const origenRender = process.env.RENDER_EXTERNAL_URL;
 
   function esOrigenLocalPermitido(origen) {
     try {
@@ -43,16 +53,23 @@ export function crearApp() {
 
   // Middlewares globales de seguridad, CORS y lectura de JSON.
   app.use(helmet());
-  app.use(
-    cors({
-      origin(origen, callback) {
-        if (!origen || origenesPermitidos.includes(origen) || esOrigenLocalPermitido(origen)) {
-          return callback(null, true);
-        }
-        return callback(new Error(`Origen no permitido por CORS: ${origen}`));
-      }
-    })
-  );
+  const opcionesCors = (req, callback) => {
+    const origen = req.header('Origin');
+    const permitido =
+      !origen ||
+      origenesPermitidos.includes(origen) ||
+      origen === origenRender ||
+      esOrigenLocalPermitido(origen) ||
+      esMismoOrigen(req, origen);
+
+    if (permitido) {
+      return callback(null, { origin: true });
+    }
+
+    return callback(new Error(`Origen no permitido por CORS: ${origen}`));
+  };
+
+  app.use('/api', cors(opcionesCors));
   app.use(express.json());
 
   app.get('/api/salud', (_req, res) => {
