@@ -1,0 +1,19 @@
+<section>
+  <h2 class="h4 mb-3">Técnicos</h2>
+  @if (puedeGestionar()) {
+  <form class="card border-0 shadow-sm p-3 mb-4" [formGroup]="formulario" (ngSubmit)="guardar()">
+    <div class="row g-3">
+      <div class="col-md-3"><label class="form-label">Nombre</label><input class="form-control" formControlName="nombre"></div>
+      <div class="col-md-3"><label class="form-label">Especialidad</label><input class="form-control" formControlName="especialidad"></div>
+      <div class="col-md-3"><label class="form-label">Teléfono</label><input class="form-control" formControlName="telefono"></div>
+      <div class="col-md-3"><label class="form-label">Correo</label><input class="form-control" formControlName="correo"></div>
+    </div>
+    @if (error) { <div class="alert alert-danger mt-3 mb-0">{{ error }}</div> }
+    <button class="btn btn-primary mt-3" type="submit">{{ tecnicoSeleccionado ? 'Actualizar técnico' : 'Guardar técnico' }}</button>
+    @if (tecnicoSeleccionado) { <button class="btn btn-outline-secondary mt-3 ms-2" type="button" (click)="cancelar()">Cancelar</button> }
+  </form>
+  } @else if (error) { <div class="alert alert-danger">{{ error }}</div> }
+  <div class="card border-0 shadow-sm tabla-scroll"><table class="table table-hover mb-0"><thead><tr><th>Nombre</th><th>Especialidad</th><th>Telefono</th><th>Correo</th><th>Activo</th>@if (puedeGestionar()) { <th>Acciones</th> }</tr></thead><tbody>
+    @for (t of tecnicos; track t.id_tecnico) { <tr><td>{{ t.nombre }}</td><td>{{ t.especialidad }}</td><td>{{ t.telefono }}</td><td>{{ t.correo }}</td><td>{{ t.activo ? 'Si' : 'No' }}</td>@if (puedeGestionar()) { <td><button class="btn btn-sm btn-outline-primary me-2" (click)="seleccionar(t)">Editar</button>@if (puedeEliminar()) { <button class="btn btn-sm btn-outline-danger" (click)="eliminar(t)">Eliminar</button> }</td> }</tr> }
+  </tbody></table></div>
+</section>

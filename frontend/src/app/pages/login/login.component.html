@@ -1,0 +1,83 @@
+<main class="login-page">
+  <section class="login-panel">
+    <div class="login-avatar" aria-hidden="true">
+      <div class="avatar-head"></div>
+      <div class="avatar-body"></div>
+    </div>
+
+    <div class="login-title">
+      <h1>Sistema de Mantenimiento</h1>
+      <p>Acceso autorizado</p>
+    </div>
+
+    <form class="login-form" [formGroup]="formulario" (ngSubmit)="ingresar()" novalidate>
+      <div class="login-field">
+        <span class="field-icon">&#64;</span>
+        <input type="email" formControlName="correo" placeholder="Correo" list="correos-recordados">
+        <datalist id="correos-recordados">
+          @for (correo of correosRecordados; track correo) {
+            <option [value]="correo"></option>
+          }
+        </datalist>
+      </div>
+
+      <div class="login-field">
+        <span class="field-icon">#</span>
+        <input [type]="mostrarContrasena ? 'text' : 'password'" formControlName="contrasena" placeholder="Contrasena">
+        <button class="field-toggle" type="button" (click)="mostrarContrasena = !mostrarContrasena" [attr.aria-label]="mostrarContrasena ? 'Ocultar contrasena' : 'Ver contrasena'" [attr.title]="mostrarContrasena ? 'Ocultar contrasena' : 'Ver contrasena'">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+            @if (mostrarContrasena) {
+              <path d="M4 4l16 16"></path>
+            }
+          </svg>
+        </button>
+      </div>
+
+      <div class="login-options">
+        <label>
+          <input type="checkbox" formControlName="recordarme">
+          <span>Recordarme</span>
+        </label>
+      </div>
+
+      @if (error) {
+        <div class="login-error">{{ error }}</div>
+      }
+
+      <button class="login-button" type="submit">LOGIN</button>
+    </form>
+  </section>
+</main>
+
+<style>
+  .login-page {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 32px 16px;
+    background: radial-gradient(circle at 50% 20%, rgba(255,255,255,.18), transparent 28%),
+      linear-gradient(180deg, #5368b3 0%, #08799b 48%, #25348f 100%);
+  }
+  .login-panel { width: min(100%, 420px); display: grid; justify-items: center; gap: 22px; }
+  .login-avatar {
+    width: 178px; height: 178px; border-radius: 50%; position: relative; overflow: hidden;
+    background: linear-gradient(180deg, #a9bfdf, #d8e7f6);
+    border: 8px solid rgba(68, 86, 164, .45);
+  }
+  .avatar-head { width: 74px; height: 82px; border-radius: 36px; background: #e7eef9; position: absolute; left: 50%; top: 28px; transform: translateX(-50%); }
+  .avatar-body { width: 170px; height: 96px; border-radius: 55% 55% 0 0; background: #e7eef9; position: absolute; left: 50%; bottom: -34px; transform: translateX(-50%); }
+  .login-title { text-align: center; color: #edf6ff; }
+  .login-title h1 { font-size: 1.35rem; margin: 0; font-weight: 700; }
+  .login-title p { margin: 4px 0 0; color: rgba(237, 246, 255, .78); }
+  .login-form { width: 100%; display: grid; gap: 16px; }
+  .login-field { height: 48px; display: flex; align-items: center; gap: 12px; padding: 0 16px; border-radius: 9px; background: rgba(224, 240, 251, .82); }
+  .field-icon { width: 28px; color: #fff; font-size: 1.1rem; text-align: center; }
+  .login-field input { width: 100%; border: 0; outline: 0; background: transparent; color: #163166; font-size: 1rem; }
+  .field-toggle { border: 0; background: transparent; color: #163166; padding: 0; display: grid; place-items: center; }
+  .field-toggle svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .login-options { color: rgba(239, 247, 255, .82); font-size: .9rem; }
+  .login-error { color: #7f1d1d; background: rgba(254, 226, 226, .94); border: 1px solid rgba(248, 113, 113, .65); border-radius: 8px; padding: 10px 12px; text-align: center; }
+  .login-button { justify-self: center; min-width: 150px; height: 66px; border: 0; border-radius: 10px; background: linear-gradient(180deg, #1a327e, #101d5c); color: #e9efff; font-size: 1.6rem; font-weight: 800; }
+</style>

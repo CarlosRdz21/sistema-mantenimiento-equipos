@@ -1,0 +1,137 @@
+import bcrypt from 'bcryptjs';
+import { sincronizarTecnicoPorCorreo } from '../models/tecnico.model.js';
+import {
+  actualizarContrasenaUsuario,
+  actualizarUsuario,
+  crearUsuario,
+  desactivarUsuario,
+  listarUsuarios,
+  obtenerUsuarioPorId
+} from '../models/usuario.model.js';
+import { errorValidacion } from '../utils/respuesta.js';
+
+const rolesPermitidos = ['administrador', 'supervisor', 'tecnico'];
+
+function validarGestionUsuarios(req, rolSolicitado, usuarioExistente = null) {
+  if (req.usuario?.rol === 'administrador') {
+    return;
+  }
+
+  if (req.usuario?.rol === 'supervisor' && rolSolicitado === 'tecnico' && (!usuarioExistente || usuarioExistente.rol === 'tecnico')) {
+    return;
+  }
+
+  throw Object.assign(new Error('Solo puedes gestionar usuarios con rol tecnico'), { estado: 403 });
+}
+
+export async function obtenerUsuarios(req, res, next) {
+  try {
+    const usuarios = await listarUsuarios();
+    res.json(req.usuario?.rol === 'supervisor' ? usuarios.filter((usuario) => usuario.rol === 'tecnico') : usuarios);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function registrarUsuario(req, res, next) {
+  try {
+    const { nombre, correo, contrasena, rol } = req.body;
+    if (!nombre || !correo || !contrasena) {
+      throw errorValidacion('Nombre, correo y contrasena son obligatorios');
+    }
+    if (rol && !rolesPermitidos.includes(rol)) {
+      throw errorValidacion('Rol no permitido');
+    }
+    validarGestionUsuarios(req, rol || 'supervisor');
+
+    const contrasenaCifrada = await bcrypt.hash(contrasena, 10);
+    const usuario = await crearUsuario({ nombre, correo, contrasena: contrasenaCifrada, rol });
+    res.status(201).json(usuario);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function editarUsuario(req, res, next) {
+  try {
+    const { nombre, correo, rol, activo, contrasena } = req.body;
+    if (!nombre || !correo || !rol) {
+      throw errorValidacion('Nombre, correo y rol son obligatorios');
+    }
+    if (!rolesPermitidos.includes(rol)) {
+      throw errorValidacion('Rol no permitido');
+    }
+    if (contrasena && contrasena.length < 8) {
+      throw errorValidacion('La contrasena debe tener al menos 8 caracteres');
+    }
+
+    const usuarioExistente = await obtenerUsuarioPorId(req.params.id);
+    if (!usuarioExistente) {
+      return res.status(404).json({ mensaje: 'Usuario no encontrado' });
+    }
+    validarGestionUsuarios(req, rol, usuarioExistente);
+
+    const usuario = await actualizarUsuario(req.params.id, {
+      nombre,
+      correo,
+      rol,
+      activo: Boolean(activo)
+    });
+
+    if (contrasena) {
+      const contrasenaCifrada = await bcrypt.hash(contrasena, 10);
+      await actualizarContrasenaUsuario(req.params.id, contrasenaCifrada);
+    }
+
+    if (usuarioExistente.rol === 'tecnico' && rol === 'tecnico') {
+      await sincronizarTecnicoPorCorreo(usuarioExistente.correo, {
+        nombre,
+        correo,
+        activo: Boolean(activo)
+      }, usuarioExistente.nombre);
+    }
+
+    res.json(usuario);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function cambiarContrasenaUsuario(req, res, next) {
+  try {
+    const { contrasena } = req.body;
+    if (!contrasena || contrasena.length < 8) {
+      throw errorValidacion('La contrasena debe tener al menos 8 caracteres');
+    }
+
+    const usuarioExistente = await obtenerUsuarioPorId(req.params.id);
+    if (!usuarioExistente) {
+      return res.status(404).json({ mensaje: 'Usuario no encontrado' });
+    }
+    validarGestionUsuarios(req, usuarioExistente.rol, usuarioExistente);
+
+    const contrasenaCifrada = await bcrypt.hash(contrasena, 10);
+    await actualizarContrasenaUsuario(req.params.id, contrasenaCifrada);
+    res.json({ mensaje: 'Contrasena actualizada correctamente' });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function eliminarUsuario(req, res, next) {
+  try {
+    if (Number(req.params.id) === req.usuario?.id_usuario) {
+      throw errorValidacion('No puedes eliminar tu propio usuario');
+    }
+
+    const usuarioExistente = await obtenerUsuarioPorId(req.params.id);
+    if (!usuarioExistente) {
+      return res.status(404).json({ mensaje: 'Usuario no encontrado' });
+    }
+
+    await desactivarUsuario(req.params.id);
+    res.json({ mensaje: 'Usuario desactivado correctamente' });
+  } catch (error) {
+    next(error);
+  }
+}

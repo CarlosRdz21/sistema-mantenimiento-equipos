@@ -1,0 +1,24 @@
+@import "bootstrap/scss/bootstrap";
+
+body {
+  min-height: 100vh;
+  background: #f5f7fb;
+}
+
+.app-shell {
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 270px;
+  background: #102033;
+}
+
+.contenido-principal {
+  min-width: 0;
+}
+
+.tabla-scroll {
+  overflow-x: auto;
+}
+

@@ -1,0 +1,56 @@
+<div class="app-shell d-flex">
+  <aside class="sidebar text-white p-3 d-none d-lg-block">
+    <h1 class="h5 mb-4">Mantenimiento</h1>
+    <nav class="nav nav-pills flex-column gap-1">
+      <a class="nav-link text-white" routerLink="/equipos" routerLinkActive="active">Equipos</a>
+      <a class="nav-link text-white" routerLink="/mantenimientos" routerLinkActive="active">Mantenimientos</a>
+      <a class="nav-link text-white" routerLink="/historial" routerLinkActive="active">Historial</a>
+      <a class="nav-link text-white d-flex align-items-center justify-content-between gap-2" routerLink="/notificaciones" routerLinkActive="active">
+        <span>Notificaciones</span>
+        @if (notificacionesNoLeidas > 0) {
+          <span class="notification-badge">+{{ notificacionesNoLeidas }}</span>
+        }
+      </a>
+      @if (tieneRol('administrador', 'supervisor')) {
+        <a class="nav-link text-white" routerLink="/tecnicos" routerLinkActive="active">Técnicos</a>
+        <a class="nav-link text-white" routerLink="/reportes" routerLinkActive="active">Reportes</a>
+      }
+      @if (tieneRol('administrador')) {
+        <a class="nav-link text-white" routerLink="/usuarios" routerLinkActive="active">Usuarios</a>
+      }
+    </nav>
+  </aside>
+
+  <section class="contenido-principal flex-grow-1">
+    <header class="bg-white border-bottom px-3 px-lg-4 py-3 d-flex justify-content-between align-items-center">
+      <div>
+        <strong>{{ usuario?.nombre || 'Usuario' }}</strong>
+        <span class="text-secondary ms-2">{{ etiquetaRol(usuario?.rol) }}</span>
+      </div>
+      <button class="btn btn-outline-danger btn-sm" (click)="salir()">Cerrar Sesion</button>
+    </header>
+
+    <nav class="bg-white border-bottom p-2 d-lg-none">
+      <div class="d-flex gap-2 overflow-auto">
+        <a class="btn btn-sm btn-outline-primary" routerLink="/equipos">Equipos</a>
+        <a class="btn btn-sm btn-outline-primary" routerLink="/mantenimientos">Mantenimientos</a>
+        <a class="btn btn-sm btn-outline-primary" routerLink="/historial">Historial</a>
+        <a class="btn btn-sm btn-outline-primary position-relative" routerLink="/notificaciones">
+          Notificaciones
+          @if (notificacionesNoLeidas > 0) {
+            <span class="notification-badge notification-badge-mobile">+{{ notificacionesNoLeidas }}</span>
+          }
+        </a>
+      </div>
+    </nav>
+
+    <main class="p-3 p-lg-4">
+      <router-outlet />
+    </main>
+  </section>
+</div>
+
+<style>
+  .notification-badge { min-width: 24px; height: 24px; padding: 0 7px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; background: #dc2626; color: #fff; font-size: .78rem; font-weight: 700; }
+  .notification-badge-mobile { position: absolute; top: -9px; right: -9px; }
+</style>

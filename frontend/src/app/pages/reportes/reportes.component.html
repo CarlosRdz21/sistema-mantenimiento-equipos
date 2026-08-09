@@ -1,0 +1,93 @@
+<section>
+  <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between mb-3">
+    <h2 class="h4 mb-0">Reportes de estado</h2>
+    <form class="d-flex gap-2" (ngSubmit)="cargar()">
+      <input class="form-control form-control-sm" name="codigoEquipo" [(ngModel)]="codigoEquipo" placeholder="Buscar por codigo">
+      <button class="btn btn-sm btn-primary" type="submit">Consultar</button>
+    </form>
+  </div>
+
+  @if (error) {
+    <div class="alert alert-danger">{{ error }}</div>
+  }
+  @if (cargando) {
+    <div class="alert alert-info">Cargando reportes...</div>
+  }
+
+  <div class="row g-3 mb-3">
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm"><div class="card-body"><div class="text-secondary">Equipos</div><div class="h4 mb-0">{{ reporte.totales?.['total_equipos'] || 0 }}</div></div></div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm"><div class="card-body"><div class="text-secondary">Mantenimientos</div><div class="h4 mb-0">{{ reporte.totales?.['total_mantenimientos'] || 0 }}</div></div></div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm"><div class="card-body"><div class="text-secondary">Pendientes</div><div class="h4 mb-0">{{ reporte.totales?.['mantenimientos_pendientes'] || 0 }}</div></div></div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm"><div class="card-body"><div class="text-secondary">En proceso</div><div class="h4 mb-0">{{ reporte.totales?.['mantenimientos_en_proceso'] || 0 }}</div></div></div>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white fw-semibold">Equipos por estado</div>
+        <table class="table mb-0">
+          <tbody>
+            @for (equipo of reporte.equiposPorEstado || []; track $index) {
+              <tr><td>{{ equipo.estado }}</td><td class="text-end fw-semibold">{{ equipo.total }}</td></tr>
+            } @empty {
+              <tr><td class="text-secondary">Sin datos</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white fw-semibold">Mantenimientos por estado</div>
+        <table class="table mb-0">
+          <tbody>
+            @for (mantenimiento of reporte.mantenimientosPorEstado || []; track $index) {
+              <tr><td>{{ mantenimiento.estado }}</td><td class="text-end fw-semibold">{{ mantenimiento.total }}</td></tr>
+            } @empty {
+              <tr><td class="text-secondary">Sin datos</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white fw-semibold">Mantenimientos por tipo</div>
+        <table class="table mb-0">
+          <tbody>
+            @for (tipo of reporte.mantenimientosPorTipo || []; track $index) {
+              <tr><td>{{ tipo.tipo }}</td><td class="text-end fw-semibold">{{ tipo.total }}</td></tr>
+            } @empty {
+              <tr><td class="text-secondary">Sin datos</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white fw-semibold">Equipos con atencion critica</div>
+        <table class="table mb-0">
+          <tbody>
+            @for (equipo of reporte.equiposAtencion || []; track equipo.id_equipo) {
+              <tr><td>{{ equipo.codigo_inventario }} - {{ equipo.nombre }}</td><td>{{ equipo.estado }}</td></tr>
+            } @empty {
+              <tr><td class="text-secondary">Sin datos</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>

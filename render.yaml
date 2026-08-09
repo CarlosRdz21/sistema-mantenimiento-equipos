@@ -1,0 +1,37 @@
+services:
+  - type: web
+    name: sistema-mantenimiento
+    runtime: node
+    plan: free
+    buildCommand: npm run render:build
+    startCommand: npm start
+    healthCheckPath: /api/salud
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: JWT_SECRETO
+        sync: false
+      - key: JWT_EXPIRA_EN
+        value: 8h
+      - key: BD_HOST
+        sync: false
+      - key: BD_PUERTO
+        value: 3306
+      - key: BD_USUARIO
+        sync: false
+      - key: BD_CONTRASENA
+        sync: false
+      - key: BD_NOMBRE
+        value: sistema_mantenimiento
+      - key: SENDGRID_API_KEY
+        sync: false
+      - key: CORREO_REMITENTE
+        sync: false
+      - key: NOTIFICACIONES_MODO_PRUEBA
+        value: "false"
+      - key: USAR_HTTPS
+        value: "false"
+      - key: LOGIN_RATE_LIMIT_MAX
+        value: 5
+      - key: LOGIN_RATE_LIMIT_VENTANA_MS
+        value: 10000
